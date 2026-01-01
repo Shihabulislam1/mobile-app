@@ -1,98 +1,235 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Platform,
+  TouchableOpacity,
+} from "react-native";
+import { useRouter } from "expo-router";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <ScrollView style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.title}>🫁 Respiratory</Text>
+        <Text style={styles.title}>Disease Detector</Text>
+        <Text style={styles.subtitle}>AI-Powered Analysis</Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>How It Works</Text>
+        <View style={styles.step}>
+          <Text style={styles.stepNumber}>1</Text>
+          <View style={styles.stepContent}>
+            <Text style={styles.stepTitle}>Upload Audio</Text>
+            <Text style={styles.stepText}>
+              Select a WAV audio file containing respiratory sounds (breathing,
+              coughing)
+            </Text>
+          </View>
+        </View>
+        <View style={styles.step}>
+          <Text style={styles.stepNumber}>2</Text>
+          <View style={styles.stepContent}>
+            <Text style={styles.stepTitle}>AI Analysis</Text>
+            <Text style={styles.stepText}>
+              Our on-device AI model analyzes the audio patterns
+            </Text>
+          </View>
+        </View>
+        <View style={styles.step}>
+          <Text style={styles.stepNumber}>3</Text>
+          <View style={styles.stepContent}>
+            <Text style={styles.stepTitle}>Get Results</Text>
+            <Text style={styles.stepText}>
+              View probability scores for different respiratory conditions
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Detectable Conditions</Text>
+        <View style={styles.conditionList}>
+          {[
+            { name: "Healthy", color: "#4CAF50" },
+            { name: "COPD", color: "#F44336" },
+            { name: "URTI", color: "#FF9800" },
+            { name: "Bronchiectasis", color: "#9C27B0" },
+            { name: "Pneumonia", color: "#E91E63" },
+            { name: "Bronchiolitis", color: "#2196F3" },
+          ].map((condition) => (
+            <View key={condition.name} style={styles.conditionItem}>
+              <View
+                style={[
+                  styles.conditionDot,
+                  { backgroundColor: condition.color },
+                ]}
+              />
+              <Text style={styles.conditionName}>{condition.name}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <TouchableOpacity
+        style={styles.startButton}
+        onPress={() => router.push("/(tabs)/diagnose-on-device")}
+      >
+        <Text style={styles.startButtonText}>Start Analysis →</Text>
+      </TouchableOpacity>
+
+      <View style={styles.privacyCard}>
+        <Text style={styles.privacyText}>
+          🔒 All audio is processed locally on the device and never uploaded.
+        </Text>
+      </View>
+
+      <View style={styles.disclaimer}>
+        <Text style={styles.disclaimerText}>
+          Developed by MD. ABUL HASAN and TAHMINA NISHI.
+        </Text>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#f5f5f5",
   },
-  stepContainer: {
-    gap: 8,
+  header: {
+    padding: 24,
+    paddingTop: Platform.OS === "ios" ? 60 : 40,
+    backgroundColor: "#007AFF",
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#fff",
+    textAlign: "center",
+  },
+  subtitle: {
+    fontSize: 16,
+    color: "rgba(255,255,255,0.8)",
+    marginTop: 8,
+  },
+  card: {
+    backgroundColor: "#fff",
+    margin: 16,
+    marginBottom: 8,
+    padding: 20,
+    borderRadius: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "#333",
+    marginBottom: 16,
+  },
+  step: {
+    flexDirection: "row",
+    marginBottom: 16,
+  },
+  stepNumber: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#007AFF",
+    color: "#fff",
+    textAlign: "center",
+    lineHeight: 28,
+    fontWeight: "bold",
+    marginRight: 12,
+  },
+  stepContent: {
+    flex: 1,
+  },
+  stepTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#333",
+    marginBottom: 4,
+  },
+  stepText: {
+    fontSize: 14,
+    color: "#666",
+    lineHeight: 20,
+  },
+  conditionList: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+  },
+  conditionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "50%",
+    marginBottom: 12,
+  },
+  conditionDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: 8,
+  },
+  conditionName: {
+    fontSize: 14,
+    color: "#333",
+  },
+  startButton: {
+    backgroundColor: "#4CAF50",
+    margin: 16,
+    marginTop: 8,
+    padding: 18,
+    borderRadius: 30,
+    alignItems: "center",
+  },
+  startButtonText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  privacyCard: {
+    backgroundColor: "#E8F5E9",
+    margin: 16,
+    marginTop: 0,
+    padding: 16,
+    borderRadius: 12,
+  },
+  privacyTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#2E7D32",
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  privacyText: {
+    fontSize: 14,
+    color: "#2E7D32",
+    lineHeight: 20,
+  },
+  disclaimer: {
+    margin: 16,
+    marginTop: 0,
+    padding: 16,
+    backgroundColor: "#FFF3E0",
+    borderRadius: 12,
+    marginBottom: 32,
+  },
+  disclaimerText: {
+    fontSize: 12,
+    color: "#E65100",
+    textAlign: "center",
+    lineHeight: 18,
   },
 });
